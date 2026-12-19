@@ -106,73 +106,81 @@ export default function Process() {
 
     useGSAP(
         () => {
-            const section = sectionRef.current;
+            // Run the animations only on desktop (1024px and wider).
+            // GSAP automatically activates/deactivates this when the viewport changes.
+            const media = gsap.matchMedia();
 
-            if (!section) return;
+            media.add("(min-width: 1024px)", () => {
+                const section = sectionRef.current;
 
-            // Cursor glow
-            if (glowRef.current) {
-                gsap.set(glowRef.current, {
-                    xPercent: -50,
-                    yPercent: -50,
-                    opacity: 0,
+                if (!section) return;
+
+                // Cursor glow
+                if (glowRef.current) {
+                    gsap.set(glowRef.current, {
+                        xPercent: -50,
+                        yPercent: -50,
+                        opacity: 0,
+                    });
+                }
+
+                // Section reveal
+                gsap.fromTo(
+                    ".process-reveal",
+                    {
+                        opacity: 0,
+                        y: 30,
+                    },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.8,
+                        stagger: 0.12,
+                        ease: "power3.out",
+                        clearProps: "all",
+                        scrollTrigger: {
+                            trigger: section,
+                            start: "top 85%",
+                            toggleActions: "play none none reverse",
+                        },
+                    }
+                );
+
+                // Process steps reveal
+                gsap.fromTo(
+                    ".process-step",
+                    {
+                        opacity: 0,
+                        y: 25,
+                    },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.7,
+                        stagger: 0.1,
+                        ease: "power3.out",
+                        clearProps: "all",
+                        scrollTrigger: {
+                            trigger: ".process-steps",
+                            start: "top 90%",
+                            toggleActions: "play none none reverse",
+                        },
+                    }
+                );
+
+                // Ambient orbs
+                gsap.to(".process-orb", {
+                    y: -25,
+                    scale: 1.1,
+                    duration: 4,
+                    stagger: 1,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut",
                 });
-            }
-
-            // Section reveal
-            gsap.fromTo(
-                ".process-reveal",
-                {
-                    opacity: 0,
-                    y: 30,
-                },
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.8,
-                    stagger: 0.12,
-                    ease: "power3.out",
-                    clearProps: "all",
-                    scrollTrigger: {
-                        trigger: section,
-                        start: "top 85%",
-                        toggleActions: "play none none reverse",
-                    },
-                }
-            );
-
-            // Process steps reveal
-            gsap.fromTo(
-                ".process-step",
-                {
-                    opacity: 0,
-                    y: 25,
-                },
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.7,
-                    stagger: 0.1,
-                    ease: "power3.out",
-                    clearProps: "all",
-                    scrollTrigger: {
-                        trigger: ".process-steps",
-                        start: "top 90%",
-                        toggleActions: "play none none reverse",
-                    },
-                }
-            );
-
-            // Ambient orbs
-            gsap.to(".process-orb", {
-                y: -25,
-                scale: 1.1,
-                duration: 4,
-                stagger: 1,
-                repeat: -1,
-                yoyo: true,
-                ease: "sine.inOut",
             });
+
+            return () => media.revert();
         },
         { scope: sectionRef }
     );
@@ -264,174 +272,178 @@ export default function Process() {
                     </p>
                 </div>
 
-                {/* Process steps */}
-                <div className="process-steps relative mt-12 sm:mt-16 lg:mt-20">
+                {/* Progress content: desktop and larger screens only */}
+                <div className="">
+                    {/* Process steps */}
+                    <div className="hidden lg:block process-steps relative mt-12 sm:mt-16 lg:mt-20">
 
-                    {/* Desktop progress line */}
-                    <div className="absolute left-0 right-0 top-8 hidden h-px bg-white/10 lg:block">
-                        <div
-                            className="h-full bg-linear-to-r from-[#036e65] via-[#36a99a] to-[#036e65] transition-all duration-700"
-                            style={{
-                                width: `${((activeStep + 1) / steps.length) * 100}%`,
-                            }}
-                        />
-                    </div>
+                        {/* Desktop progress line */}
+                        <div className="absolute left-0 right-0 top-8 hidden h-px bg-white/10 lg:block">
+                            <div
+                                className="h-full bg-linear-to-r from-[#036e65] via-[#36a99a] to-[#036e65] transition-all duration-700"
+                                style={{
+                                    width: `${((activeStep + 1) / steps.length) * 100}%`,
+                                }}
+                            />
+                        </div>
 
-                    {/* Steps grid */}
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 lg:grid-cols-6 lg:gap-5">
+                        {/* Steps grid */}
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 lg:grid-cols-6 lg:gap-5">
 
-                        {steps.map((step, index) => {
-                            const Icon = step.icon;
-                            const isActive = activeStep === index;
-                            const isCompleted = activeStep > index;
+                            {steps.map((step, index) => {
+                                const Icon = step.icon;
+                                const isActive = activeStep === index;
+                                const isCompleted = activeStep > index;
 
-                            return (
-                                <button
-                                    type="button"
-                                    key={step.number}
-                                    onClick={() => setActiveStep(index)}
-                                    aria-pressed={isActive}
-                                    className={`process-step group relative text-left outline-none transition-all duration-500 ${isActive ? "lg:-translate-y-2" : ""
-                                        }`}
-                                >
-                                    {/* Step icon */}
-                                    <div
-                                        className={`relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl border backdrop-blur-xl transition-all duration-500 sm:h-16 sm:w-16 lg:h-17 lg:w-17 ${isActive
-                                            ? "border-[#36a99a]/60 bg-[#036e65]/30 text-[#36a99a] shadow-[0_0_35px_rgba(54,169,154,0.18)]"
-                                            : isCompleted
-                                                ? "border-[#36a99a]/30 bg-[#036e65]/20 text-[#36a99a]"
-                                                : "border-white/10 bg-[#14171A] text-gray-500 group-hover:border-[#36a99a]/40 group-hover:text-[#36a99a]"
+                                return (
+                                    <button
+                                        type="button"
+                                        key={step.number}
+                                        onClick={() => setActiveStep(index)}
+                                        aria-pressed={isActive}
+                                        className={`process-step group relative text-left outline-none transition-all duration-500 ${isActive ? "lg:-translate-y-2" : ""
                                             }`}
                                     >
-                                        {isCompleted ? (
-                                            <FaCheck className="text-lg sm:text-xl" />
-                                        ) : (
-                                            <Icon className="text-lg transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6 sm:text-xl" />
-                                        )}
-                                    </div>
-
-                                    {/* Step content */}
-                                    <div className="mt-4 sm:mt-6">
-                                        <span className="text-[10px] font-semibold tracking-widest text-[#36a99a] sm:text-xs">
-                                            STEP {step.number}
-                                        </span>
-
-                                        <h3
-                                            className={`mt-2 text-sm font-semibold transition-colors sm:text-base lg:text-lg ${isActive
-                                                ? "text-white"
-                                                : "text-gray-400 group-hover:text-white"
+                                        {/* Step icon */}
+                                        <div
+                                            className={`relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl border backdrop-blur-xl transition-all duration-500 sm:h-16 sm:w-16 lg:h-17 lg:w-17 ${isActive
+                                                ? "border-[#36a99a]/60 bg-[#036e65]/30 text-[#36a99a] shadow-[0_0_35px_rgba(54,169,154,0.18)]"
+                                                : isCompleted
+                                                    ? "border-[#36a99a]/30 bg-[#036e65]/20 text-[#36a99a]"
+                                                    : "border-white/10 bg-[#14171A] text-gray-500 group-hover:border-[#36a99a]/40 group-hover:text-[#36a99a]"
                                                 }`}
                                         >
-                                            {step.title}
-                                        </h3>
-                                        {/* 
+                                            {isCompleted ? (
+                                                <FaCheck className="text-lg sm:text-xl" />
+                                            ) : (
+                                                <Icon className="text-lg transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6 sm:text-xl" />
+                                            )}
+                                        </div>
+
+                                        {/* Step content */}
+                                        <div className="mt-4 sm:mt-6">
+                                            <span className="text-[10px] font-semibold tracking-widest text-[#36a99a] sm:text-xs">
+                                                STEP {step.number}
+                                            </span>
+
+                                            <h3
+                                                className={`mt-2 text-sm font-semibold transition-colors sm:text-base lg:text-lg ${isActive
+                                                    ? "text-white"
+                                                    : "text-gray-400 group-hover:text-white"
+                                                    }`}
+                                            >
+                                                {step.title}
+                                            </h3>
+                                            {/* 
                                         <p className="mt-1 text-[11px] leading-5 text-gray-500 sm:mt-2 sm:text-xs sm:leading-6">
                                             {step.subtitle}
                                         </p> */}
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    {/* Mobile progress indicator */}
-                    <div className="mt-8 flex justify-center gap-2 lg:hidden">
-                        {steps.map((step, index) => (
-                            <button
-                                key={step.number}
-                                type="button"
-                                onClick={() => setActiveStep(index)}
-                                aria-label={`Go to step ${step.number}`}
-                                aria-pressed={activeStep === index}
-                                className={`h-1.5 rounded-full transition-all duration-300 ${activeStep === index
-                                    ? "w-8 bg-[#36a99a]"
-                                    : "w-3 bg-white/20"
-                                    }`}
-                            />
-                        ))}
-                    </div>
-                </div>
-
-                {/* Active step details */}
-                <div className="process-reveal relative mt-10 overflow-hidden rounded-3xl border border-[#36a99a]/20 bg-white/[0.035] p-5 backdrop-blur-xl sm:mt-12 sm:p-8 md:p-12 lg:mt-16">
-
-                    {/* Detail ambient glow */}
-                    <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#36a99a]/10 blur-[100px]" />
-
-                    <div className="relative grid gap-8 md:grid-cols-2 md:items-center md:gap-10">
-
-                        {/* Description */}
-                        <div>
-
-                            <span className="text-xs font-semibold tracking-[0.2em] text-[#36a99a] sm:text-sm">
-                                {steps[activeStep].number} / 06
-                            </span>
-
-                            <h3 className="mt-4 text-2xl font-semibold text-white sm:mt-5 sm:text-3xl md:text-4xl">
-                                {steps[activeStep].title}
-                            </h3>
-
-                            <p className="mt-3 text-sm font-medium text-[#36a99a]">
-                                {steps[activeStep].subtitle}
-                            </p>
-
-                            <p className="mt-5 max-w-xl text-sm leading-7 text-gray-400 sm:mt-6 sm:leading-8 md:text-base">
-                                {steps[activeStep].description}
-                            </p>
-
-                            {/* Navigation buttons */}
-                            <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
-
-                                <button
-                                    type="button"
-                                    disabled={activeStep === 0}
-                                    onClick={() =>
-                                        setActiveStep((prev) => prev - 1)
-                                    }
-                                    className="rounded-full border border-white/10 px-5 py-2.5 text-sm text-gray-400 transition-all hover:border-[#36a99a]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
-                                >
-                                    Previous
-                                </button>
-
-                                <button
-                                    type="button"
-                                    disabled={activeStep === steps.length - 1}
-                                    onClick={() =>
-                                        setActiveStep((prev) => prev + 1)
-                                    }
-                                    className="group inline-flex items-center gap-3 rounded-full bg-[#036e65] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#048477] hover:shadow-[0_0_25px_rgba(54,169,154,0.2)] disabled:cursor-not-allowed disabled:opacity-30"
-                                >
-                                    Next step
-                                    <FaArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-                                </button>
-                            </div>
+                                        </div>
+                                    </button>
+                                );
+                            })}
                         </div>
 
-                        {/* Detail checklist */}
-                        <div className="rounded-2xl border border-white/10 bg-black/20 p-5 sm:p-7 md:p-8">
+                        {/* Mobile progress indicator */}
+                        <div className="mt-8 flex justify-center gap-2 lg:hidden">
+                            {steps.map((step, index) => (
+                                <button
+                                    key={step.number}
+                                    type="button"
+                                    onClick={() => setActiveStep(index)}
+                                    aria-label={`Go to step ${step.number}`}
+                                    aria-pressed={activeStep === index}
+                                    className={`h-1.5 rounded-full transition-all duration-300 ${activeStep === index
+                                        ? "w-8 bg-[#36a99a]"
+                                        : "w-3 bg-white/20"
+                                        }`}
+                                />
+                            ))}
+                        </div>
+                    </div>
 
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-500 sm:text-xs">
-                                What happens at this stage
-                            </p>
+                    {/* Active step details */}
+                    <div className="process-reveal relative mt-10 overflow-hidden rounded-3xl border border-[#36a99a]/20 bg-white/[0.035] p-5 backdrop-blur-xl sm:mt-12 sm:p-8 md:p-12 lg:mt-16">
 
-                            <div className="mt-6 space-y-4 sm:mt-7 sm:space-y-5">
-                                {steps[activeStep].details.map((detail) => (
-                                    <div
-                                        key={detail}
-                                        className="flex items-start gap-3 sm:gap-4"
+                        {/* Detail ambient glow */}
+                        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#36a99a]/10 blur-[100px]" />
+
+                        <div className="relative grid gap-8 md:grid-cols-2 md:items-center md:gap-10">
+
+                            {/* Description */}
+                            <div>
+
+                                <span className="text-xs font-semibold tracking-[0.2em] text-[#36a99a] sm:text-sm">
+                                    {steps[activeStep].number} / 06
+                                </span>
+
+                                <h3 className="mt-4 text-2xl font-semibold text-white sm:mt-5 sm:text-3xl md:text-4xl">
+                                    {steps[activeStep].title}
+                                </h3>
+
+                                <p className="mt-3 text-sm font-medium text-[#36a99a]">
+                                    {steps[activeStep].subtitle}
+                                </p>
+
+                                <p className="mt-5 max-w-xl text-sm leading-7 text-gray-400 sm:mt-6 sm:leading-8 md:text-base">
+                                    {steps[activeStep].description}
+                                </p>
+
+                                {/* Navigation buttons */}
+                                <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
+
+                                    <button
+                                        type="button"
+                                        disabled={activeStep === 0}
+                                        onClick={() =>
+                                            setActiveStep((prev) => prev - 1)
+                                        }
+                                        className="rounded-full border border-white/10 px-5 py-2.5 text-sm text-gray-400 transition-all hover:border-[#36a99a]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
                                     >
-                                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#036e65]/25 text-xs text-[#36a99a]">
-                                            <FaCheck />
-                                        </span>
+                                        Previous
+                                    </button>
 
-                                        <p className="text-sm leading-6 text-gray-300">
-                                            {detail}
-                                        </p>
-                                    </div>
-                                ))}
+                                    <button
+                                        type="button"
+                                        disabled={activeStep === steps.length - 1}
+                                        onClick={() =>
+                                            setActiveStep((prev) => prev + 1)
+                                        }
+                                        className="group inline-flex items-center gap-3 rounded-full bg-[#036e65] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#048477] hover:shadow-[0_0_25px_rgba(54,169,154,0.2)] disabled:cursor-not-allowed disabled:opacity-30"
+                                    >
+                                        Next step
+                                        <FaArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Detail checklist */}
+                            <div className="rounded-2xl border border-white/10 bg-black/20 p-5 sm:p-7 md:p-8">
+
+                                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-500 sm:text-xs">
+                                    What happens at this stage
+                                </p>
+
+                                <div className="mt-6 space-y-4 sm:mt-7 sm:space-y-5">
+                                    {steps[activeStep].details.map((detail) => (
+                                        <div
+                                            key={detail}
+                                            className="flex items-start gap-3 sm:gap-4"
+                                        >
+                                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#036e65]/25 text-xs text-[#36a99a]">
+                                                <FaCheck />
+                                            </span>
+
+                                            <p className="text-sm leading-6 text-gray-300">
+                                                {detail}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     </div>
+
                 </div>
 
                 {/* Closing statement */}
