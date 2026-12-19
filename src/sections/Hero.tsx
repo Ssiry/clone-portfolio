@@ -48,9 +48,6 @@ export default function Hero() {
                         </div>
 
 
-                        {/*  from 1050px make the ring absolute for the top of the sectio and lowerhalf is seeing behind the section
-                         */}
-
                         <div className="min-w-full flex flex-wrap items-center gap-x-3 overflow-hidden ">
 
                             <h1 className="w-fit max-w-3xl text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl lg:text-5xl">

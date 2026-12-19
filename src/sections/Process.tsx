@@ -216,11 +216,11 @@ export default function Process() {
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
 
                 {/* Ambient orbs */}
-                <div className="process-orb absolute -left-32 top-20 h-[350px] w-[350px] rounded-full bg-[#036e65]/20 blur-[110px]" />
+                <div className="process-orb absolute -left-32 top-20 h-87.5 w-87.5 rounded-full bg-[#036e65]/20 blur-[110px]" />
 
-                <div className="process-orb absolute -right-32 top-1/3 h-[400px] w-[400px] rounded-full bg-[#36a99a]/10 blur-[120px]" />
+                <div className="process-orb absolute -right-32 top-1/3 h-100 w-100 rounded-full bg-[#36a99a]/10 blur-[120px]" />
 
-                <div className="process-orb absolute bottom-0 left-1/3 h-[300px] w-[300px] rounded-full bg-[#036e65]/10 blur-[100px]" />
+                <div className="process-orb absolute bottom-0 left-1/3 h-75 w-75 rounded-full bg-[#036e65]/10 blur-[100px]" />
 
                 {/* Grid */}
                 <div
@@ -237,7 +237,7 @@ export default function Process() {
                 {/* Cursor glow */}
                 <div
                     ref={glowRef}
-                    className="absolute left-0 top-0 h-[350px] w-[350px] rounded-full bg-[#36a99a]/10 opacity-0 blur-[100px]"
+                    className="absolute left-0 top-0 h-87.5 w-87.5 rounded-full bg-[#36a99a]/10 opacity-0 blur-[100px]"
                 />
             </div>
 
@@ -270,7 +270,7 @@ export default function Process() {
                     {/* Desktop progress line */}
                     <div className="absolute left-0 right-0 top-8 hidden h-px bg-white/10 lg:block">
                         <div
-                            className="h-full bg-gradient-to-r from-[#036e65] via-[#36a99a] to-[#036e65] transition-all duration-700"
+                            className="h-full bg-linear-to-r from-[#036e65] via-[#36a99a] to-[#036e65] transition-all duration-700"
                             style={{
                                 width: `${((activeStep + 1) / steps.length) * 100}%`,
                             }}
